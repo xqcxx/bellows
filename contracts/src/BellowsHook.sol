@@ -13,6 +13,8 @@ import {BeforeSwapDelta, BeforeSwapDeltaLibrary} from "v4-core/src/types/BeforeS
 import {Currency} from "v4-core/src/types/Currency.sol";
 import {SwapParams, ModifyLiquidityParams} from "v4-core/src/types/PoolOperation.sol";
 import {StateLibrary} from "v4-core/src/libraries/StateLibrary.sol";
+import {SafeCast} from "v4-core/src/libraries/SafeCast.sol";
+import {SqrtPriceMath} from "v4-core/src/libraries/SqrtPriceMath.sol";
 import {TickMath} from "v4-core/src/libraries/TickMath.sol";
 import {CurrencySettler} from "v4-core/test/utils/CurrencySettler.sol";
 import {LiquidityAmounts} from "v4-core/test/utils/LiquidityAmounts.sol";
@@ -29,6 +31,7 @@ contract BellowsHook is BaseHook, IUnlockCallback {
     using CurrencySettler for Currency;
     using BalanceDeltaLibrary for BalanceDelta;
     using FlowMeter for FlowMeter.Meter;
+    using SafeCast for int256;
 
     /* ------------------------------------------------------------ types */
 
@@ -205,7 +208,7 @@ contract BellowsHook is BaseHook, IUnlockCallback {
 
         if (want == pulled) return (BaseHook.afterSwap.selector, 0);
 
-        _applyShape(want);
+        if (!_applyShape(want)) return (BaseHook.afterSwap.selector, 0);
         lastMoveAt = block.timestamp;
 
         if (want == Side.None) emit Reopened(imb, liveBuy, liveSell);
@@ -224,7 +227,7 @@ contract BellowsHook is BaseHook, IUnlockCallback {
         return BPS - pull;
     }
 
-    function _applyShape(Side want) internal {
+    function _applyShape(Side want) internal returns (bool) {
         uint256 kept = _keptBps();
 
         uint128 wantBuy = targetBuy;
@@ -232,15 +235,48 @@ contract BellowsHook is BaseHook, IUnlockCallback {
         if (want == Side.Buy) wantBuy = uint128((uint256(targetBuy) * kept) / BPS);
         if (want == Side.Sell) wantSell = uint128((uint256(targetSell) * kept) / BPS);
 
-        // Take liquidity off first so the add is funded by what we just pulled.
-        if (wantBuy < liveBuy) _move(tickLower, tickMid, -int256(uint256(liveBuy - wantBuy)));
-        if (wantSell < liveSell) _move(tickMid, tickUpper, -int256(uint256(liveSell - wantSell)));
-        if (wantBuy > liveBuy) _move(tickLower, tickMid, int256(uint256(wantBuy - liveBuy)));
-        if (wantSell > liveSell) _move(tickMid, tickUpper, int256(uint256(wantSell - liveSell)));
+        int256 buyChange = int256(uint256(wantBuy)) - int256(uint256(liveBuy));
+        int256 sellChange = int256(uint256(wantSell)) - int256(uint256(liveSell));
+        if ((buyChange > 0 || sellChange > 0) && !_canFundShape(buyChange, sellChange)) return false;
+
+        // Remove liquidity first so its proceeds are available for additions.
+        if (buyChange < 0) _move(tickLower, tickMid, buyChange);
+        if (sellChange < 0) _move(tickMid, tickUpper, sellChange);
+        if (buyChange > 0) _move(tickLower, tickMid, buyChange);
+        if (sellChange > 0) _move(tickMid, tickUpper, sellChange);
 
         liveBuy = wantBuy;
         liveSell = wantSell;
         pulled = want;
+        return true;
+    }
+
+    /// @dev Check principal at the current price. Any fees collected by the move are extra reserves.
+    function _canFundShape(int256 buyChange, int256 sellChange) internal view returns (bool) {
+        (uint160 price,,,) = poolManager.getSlot0(poolId);
+        uint160 lower = TickMath.getSqrtPriceAtTick(tickLower);
+        uint160 mid = TickMath.getSqrtPriceAtTick(tickMid);
+        uint160 upper = TickMath.getSqrtPriceAtTick(tickUpper);
+
+        (int256 buy0, int256 buy1) = _rangeDelta(price, lower, mid, buyChange.toInt128());
+        (int256 sell0, int256 sell1) = _rangeDelta(price, mid, upper, sellChange.toInt128());
+        int256 net0 = buy0 + sell0;
+        int256 net1 = buy1 + sell1;
+
+        return (net0 >= 0 || _balance(key.currency0) >= uint256(-net0))
+            && (net1 >= 0 || _balance(key.currency1) >= uint256(-net1));
+    }
+
+    function _rangeDelta(uint160 price, uint160 lower, uint160 upper, int128 liquidityChange)
+        internal
+        pure
+        returns (int256 amount0, int256 amount1)
+    {
+        if (liquidityChange == 0) return (0, 0);
+        if (price < lower) price = lower;
+        if (price > upper) price = upper;
+        amount0 = SqrtPriceMath.getAmount0Delta(price, upper, liquidityChange);
+        amount1 = SqrtPriceMath.getAmount1Delta(lower, price, liquidityChange);
     }
 
     /// @dev One modifyLiquidity call, deltas settled against the hook's own balances.

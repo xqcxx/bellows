@@ -81,7 +81,8 @@ are intentional: they are the ammunition for the next reopen.
 ## Known risks
 
 - **Reopen slippage.** If price moved far while a side was pulled, the tokens pulled out may not buy
-  back the same liquidity. The floor and the cooldown bound how often this can bite.
+  back the same liquidity. The hook leaves depth as it is when reserves cannot cover a resize, and
+  checks again on the next swap. The swap can still settle while depth is reduced.
 - **Flow spoofing.** A trader could push flow one way to make the hook pull that side, then trade
   back through the thinner side. They pay the pool fee on every push; the trigger and window are the
   curator's lever against it, and a wider window makes it dearer.

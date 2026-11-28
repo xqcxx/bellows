@@ -95,20 +95,44 @@ contract BellowsHookTest is Test, Deployers {
         assertEq(hook.lastMoveAt(), movedAt, "moved during cooldown");
     }
 
-    function test_flow_evens_out_and_depth_reopens() public {
+    function _depositAndPullSellSide() internal {
         _deposit();
         skip(31);
         for (uint256 i; i < 5; i++) {
             swap(key, false, -0.1e18, "");
         }
         assertEq(uint8(hook.pulled()), uint8(BellowsHook.Side.Sell));
+    }
+
+    function test_reopen_waits_for_reserves_without_blocking_swaps() public {
+        _depositAndPullSellSide();
+        uint128 reducedDepth = hook.liveSell();
+        uint256 movedAt = hook.lastMoveAt();
 
         skip(31);
-        for (uint256 i; i < 6; i++) {
-            swap(key, true, -0.1e18, ""); // push back the other way
-        }
+        swap(key, true, -0.1e18, "");
 
-        assertTrue(uint8(hook.pulled()) != uint8(BellowsHook.Side.Sell), "sell side never reopened");
+        (, int256 imbalance,,,,,,) = hook.vaultState();
+        assertGt(imbalance, -5000, "flow is still one-sided");
+        assertLt(imbalance, 5000, "flow is still one-sided");
+        assertEq(uint8(hook.pulled()), uint8(BellowsHook.Side.Sell), "unfunded resize changed the shape");
+        assertEq(hook.liveSell(), reducedDepth, "unfunded resize changed sell depth");
+        assertEq(hook.lastMoveAt(), movedAt, "deferred resize restarted cooldown");
+    }
+
+    function test_flow_evens_out_and_depth_reopens() public {
+        _depositAndPullSellSide();
+        skip(31);
+        swap(key, true, -0.1e18, "");
+        assertEq(uint8(hook.pulled()), uint8(BellowsHook.Side.Sell));
+
+        // Supply the reserve shortfall at the new price, then let the next swap retry.
+        assertTrue(IERC20Minimal(Currency.unwrap(currency1)).transfer(address(hook), 2e18));
+        swap(key, true, -0.1e18, "");
+
+        assertEq(uint8(hook.pulled()), uint8(BellowsHook.Side.None), "vault did not return to open");
+        assertEq(hook.liveBuy(), hook.targetBuy(), "buy side did not return to full depth");
+        assertEq(hook.liveSell(), hook.targetSell(), "sell side did not return to full depth");
     }
 
     function test_withdraw_returns_tokens() public {
