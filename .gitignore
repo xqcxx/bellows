@@ -1,0 +1,21 @@
+# solidity
+contracts/out/
+contracts/cache/
+contracts/lib/
+contracts/broadcast/
+contracts/.env
+
+# node
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+*.tsbuildinfo
+next-env.d.ts
+
+# misc
+.DS_Store
+*.log
+.vercel
+.idea/
+.vscode/
