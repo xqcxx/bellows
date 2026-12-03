@@ -36,7 +36,7 @@ export function FlowLab() {
   return (
     <div className="card" style={{ flex: "1 1 400px", minWidth: 0 }}>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 20 }}>
-        <h2 style={{ fontSize: 17, fontWeight: 600 }}>Push the flow</h2>
+        <h2 style={{ fontSize: 17, fontWeight: 600 }}>Flow simulator</h2>
         <span className={flow === "even" ? "pill" : "pill pill-pink"}>
           {flow === "even" ? "Open" : "Pulled back"}
         </span>

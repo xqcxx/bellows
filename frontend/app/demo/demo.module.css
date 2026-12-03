@@ -85,6 +85,10 @@
   cursor: not-allowed;
 }
 
+.restart {
+  margin-top: 10px;
+}
+
 .error,
 .activity strong {
   color: var(--pink-light);

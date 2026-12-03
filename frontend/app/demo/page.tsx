@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { isAddress } from "viem";
 import { LocalDemo } from "./LocalDemo";
+import { ReplayDemo } from "./ReplayDemo";
 
 export const dynamic = "force-dynamic";
 
@@ -12,13 +12,7 @@ export default function DemoPage() {
   if (enabled !== "1" || !hook || !isAddress(hook) || !router || !isAddress(router)
     || !token0 || !isAddress(token0) || !token1 || !isAddress(token1) || !trader || !isAddress(trader)
     || !startBlock || !session) {
-    return (
-      <main className="wrap" style={{ paddingTop: 64 }}>
-        <h1>Local pool demo</h1>
-        <p>Run <code>./scripts/demo.sh</code> from the repository root to start the demo.</p>
-        <Link href="/">Back to Bellows</Link>
-      </main>
-    );
+    return <ReplayDemo />;
   }
 
   return <LocalDemo config={{ hook, router, token0, token1, trader, startBlock, session }} />;

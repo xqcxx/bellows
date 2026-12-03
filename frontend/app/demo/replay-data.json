@@ -1,0 +1,18 @@
+{
+  "triggerBps": 5000,
+  "frames": [
+    { "block": 16, "tradeCount": 0, "imbalanceBps": 0, "buyDepth": 100, "sellDepth": 100, "cooldownRemaining": 0 },
+    { "block": 21, "tradeCount": 5, "imbalanceBps": 10000, "buyDepth": 100, "sellDepth": 24, "cooldownRemaining": 26 },
+    { "block": 22, "tradeCount": 6, "imbalanceBps": 4805, "buyDepth": 100, "sellDepth": 24, "cooldownRemaining": 25 },
+    { "block": 23, "tradeCount": 7, "imbalanceBps": 1237, "buyDepth": 100, "sellDepth": 100, "cooldownRemaining": 30 }
+  ],
+  "activity": [
+    { "hash": "0x5c7bba91994ce80da57234f5c4c97ced458b35fbd727ed92671a320013ad6d6b", "direction": "Buy", "event": "Flinched" },
+    { "hash": "0x781866576079a87235491651cfa78b285b19ef2172ad9ce174ede2005f7950b5", "direction": "Buy" },
+    { "hash": "0x297831943e976e1f821a0888326f2b8f534b647634e4b2081f8d95d66c1ceba3", "direction": "Buy" },
+    { "hash": "0x35b102452dbffd1e6739928c3a7d73e7e02abd68a4f468a48ea6edc55f465eb6", "direction": "Buy" },
+    { "hash": "0x33969bce641a2a37a66fdbce48f33285e5b3f10d1d2a8c6d60779c1e2e81be20", "direction": "Buy" },
+    { "hash": "0x5b83bb293e9a56da1d834ae1f64a034de8d471dd6094fe97ef9dfe67ccf16a3b", "direction": "Sell" },
+    { "hash": "0x2adbbc2080000b56a80a1d04c65733a1c1b336ee971cef5a3b506e33697e4d3d", "direction": "Sell", "event": "Reopened" }
+  ]
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { FlowLab } from "@/components/FlowLab";
+import { isConfigured } from "@/lib/config";
 
 const STEPS = [
   { n: "01", t: "Read", d: "Every swap tells the hook which way flow is going." },
@@ -10,12 +11,12 @@ const STEPS = [
 ];
 
 const NUMBERS = [
-  ["Window", "[N] swaps"],
-  ["Trigger", "[0.00]"],
-  ["Max pull", "[00]%"],
-  ["Floor", "[00]%"],
-  ["Cooldown", "[00]s"],
-  ["Fee", "[0.0]%"],
+  ["Window", "10 swaps"],
+  ["Trigger", "50% imbalance"],
+  ["Max pull", "76% of depth"],
+  ["Floor", "24% of depth"],
+  ["Cooldown", "30 seconds"],
+  ["Fee", "0%"],
 ];
 
 export default function Landing() {
@@ -28,14 +29,13 @@ export default function Landing() {
             <span style={{ fontSize: 21 }}>Bellows</span>
           </Link>
           <div className="nav-links">
-            <a href="#try">Try it</a>
+            <a href="#try">Simulator</a>
             <a href="#how">How</a>
             <a href="#numbers">Numbers</a>
           </div>
           <div className="row" style={{ gap: 12 }}>
-            <span className="pill pill-pink">Unichain Sepolia</span>
-            <Link href="/vaults" className="btn btn-primary btn-sm">
-              Launch app
+            <Link href={isConfigured ? "/vaults" : "/demo"} className="btn btn-primary btn-sm">
+              {isConfigured ? "Launch app" : "Demo"}
             </Link>
           </div>
         </div>
@@ -48,18 +48,18 @@ export default function Landing() {
             <div className="mono" style={{ fontSize: 11.5, letterSpacing: "0.14em", color: "var(--pink-light)", marginBottom: 22 }}>
               UHI11 HOOKATHON
             </div>
-            <h1 style={{ fontSize: 68, lineHeight: 1, letterSpacing: "-0.04em", fontWeight: 700, marginBottom: 22 }}>
+            <h1 style={{ fontSize: "clamp(40px, 7vw, 68px)", lineHeight: 1, letterSpacing: "-0.04em", fontWeight: 700, marginBottom: 22 }}>
               Liquidity that flinches.
             </h1>
             <p style={{ fontSize: 20, lineHeight: 1.5, color: "var(--muted)", maxWidth: "24em", marginBottom: 34 }}>
               One-sided flow can leave LPs filling at stale prices. Bellows pulls depth off the side being hit.
             </p>
             <div className="row" style={{ gap: 12 }}>
-              <Link href="/vaults" className="btn btn-primary">
-                Launch app
+              <Link href="/demo" className="btn btn-primary">
+                Open demo
               </Link>
               <a href="#try" className="btn">
-                Try it
+                Try the simulator
               </a>
             </div>
           </div>
@@ -77,7 +77,6 @@ export default function Landing() {
           <div className="grid-4">
             {STEPS.map((s) => (
               <div key={s.n} className="card">
-                <div className="mono" style={{ fontSize: 12, color: "var(--pink)", marginBottom: 14 }}>{s.n}</div>
                 <h3 style={{ fontSize: 19, fontWeight: 600, marginBottom: 10 }}>{s.t}</h3>
                 <p className="muted" style={{ fontSize: 14.5, lineHeight: 1.6, margin: 0 }}>{s.d}</p>
               </div>
@@ -90,9 +89,9 @@ export default function Landing() {
       <section id="numbers" className="bar">
         <div className="wrap" style={{ padding: "80px 32px", display: "flex", flexWrap: "wrap", gap: 44 }}>
           <div style={{ flex: "1 1 340px", minWidth: 0 }}>
-            <h2 style={{ fontSize: 40, lineHeight: 1.1, fontWeight: 600, marginBottom: 14 }}>Six numbers</h2>
+            <h2 style={{ fontSize: 40, lineHeight: 1.1, fontWeight: 600, marginBottom: 14 }}>Demo configuration</h2>
             <p className="muted" style={{ fontSize: 17, lineHeight: 1.6, maxWidth: "24em", margin: 0 }}>
-              The curator sets them once, on-chain, before anyone deposits. The hook blocks anything else.
+              The curator fixes these six settings when deploying the hook. These are the values used in the walkthrough.
             </p>
           </div>
           <div className="card" style={{ flex: "1 1 380px", minWidth: 0, padding: "8px 24px" }}>
@@ -139,7 +138,7 @@ export default function Landing() {
       <section className="bar">
         <div className="wrap" style={{ padding: "88px 32px", textAlign: "center" }}>
           <h2 style={{ fontSize: 46, lineHeight: 1.08, fontWeight: 700, marginBottom: 16 }}>Make it flinch.</h2>
-          <p className="muted" style={{ fontSize: 17, marginBottom: 32 }}>Watch real swaps resize the pool on a local Anvil chain.</p>
+          <p className="muted" style={{ fontSize: 17, marginBottom: 32 }}>Follow the pullback, cooldown, and reopening from the local pool run.</p>
           <Link href="/demo" className="btn btn-primary">
             Open walkthrough
           </Link>
@@ -151,7 +150,7 @@ export default function Landing() {
           <Logo size={20} />
           <span style={{ fontSize: 13.5, color: "var(--muted-2)" }}>Bellows</span>
         </div>
-        <span style={{ fontSize: 13.5, color: "var(--muted-2)" }}>UHI11 Hookathon · Unichain</span>
+        <a href="https://github.com/xqcxx/bellows" style={{ fontSize: 13.5, color: "var(--muted-2)" }}>View on GitHub</a>
       </footer>
     </main>
   );
