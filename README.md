@@ -5,7 +5,7 @@ are taking. After a cooldown, it restores depth when flow balances and the vault
 
 Built for the **UHI11 Hookathon — Active Management & Curation**.
 
-[Open the public frontend](https://bellows-nu.vercel.app) · [Watch the one-minute demo](docs/Bellows-UHI11-Demo.mp4) · [View the pitch deck](docs/Bellows-Pitch.pdf)
+[Open the public frontend](https://bellows-nu.vercel.app) · [View the pitch deck](docs/Bellows-Pitch.pptx)
 
 ---
 
@@ -50,7 +50,7 @@ your browser without a wallet or local node.
 
 To run the frontend walkthrough against a local Uniswap v4 pool, run `./scripts/demo.sh` from the
 repo root and open [the local demo](http://127.0.0.1:3001/demo). It shows real swap receipts, the
-cooldown, and both sides reopening. See [the recording guide](docs/DEMO.md).
+cooldown, and both sides reopening. See the public walkthrough linked above.
 
 To preview the landing page on its own:
 
@@ -129,8 +129,7 @@ Uniswap's test helpers. The demo ERC-20 token extends Solmate's implementation.
 ## Docs
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — contracts, state, the flinch path, and the risks
-- [`docs/DEMO.md`](docs/DEMO.md) — the two-minute frontend demo script
-- [Pitch deck PDF](docs/Bellows-Pitch.pdf) and [editable PowerPoint](docs/Bellows-Pitch.pptx)
+- [Editable PowerPoint pitch deck](docs/Bellows-Pitch.pptx)
 
 ## Licence
 
