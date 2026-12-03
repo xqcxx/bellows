@@ -100,9 +100,21 @@ through the vault, and withdrawals only ever pay the caller.
 
 ## Partner integrations
 
-No partner integrations. Bellows uses Uniswap v4's `PoolManager` in [the hook](contracts/src/BellowsHook.sol)
-and targets Unichain Sepolia in [the deployment config](contracts/.env.example) and
-[the frontend chain config](frontend/lib/wagmi.ts).
+**Unichain (planned deployment).** Bellows is designed to run as a Uniswap v4 pool hook on
+Unichain. The first target is [Unichain Sepolia](https://developers.uniswap.org/docs/unichain/technical-information/network-information)
+(chain ID 1301), where the [deployment script](contracts/script/Deploy.s.sol) would deploy the
+Bellows hook, create a v4 pool using Unichain Sepolia's deployed `PoolManager`, and set up demo
+tokens and a swap router. LPs would deposit through the Bellows vault; swaps in that pool would
+trigger the hook's `afterSwap` logic, which can adjust liquidity on the affected side. The
+[frontend chain config](frontend/lib/wagmi.ts) already points to Unichain Sepolia, and its vault
+views can use the deployed contract addresses from [`.env.local.example`](frontend/.env.local.example).
+
+This is an intended network integration, **not a completed testnet deployment or a formal
+partnership**. The submitted demo runs on local Anvil, and the Foundry tests exercise the hook
+against a local Uniswap v4 pool. Before a Unichain deployment, confirm the current
+[v4 `PoolManager` address](https://developers.uniswap.org/docs/protocols/v4/deployments), fund
+the deployer with testnet ETH, deploy and seed the pool, and configure the frontend with the
+resulting addresses.
 
 ## Credits
 
