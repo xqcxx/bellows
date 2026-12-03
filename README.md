@@ -5,12 +5,14 @@ are taking. After a cooldown, it restores depth when flow balances and the vault
 
 Built for the **UHI11 Hookathon — Active Management & Curation**.
 
+[Watch the one-minute demo](docs/Bellows-UHI11-Demo.mp4) · [View the pitch deck](docs/Bellows-Pitch.pdf)
+
 ---
 
 ## The idea in one paragraph
 
 One-sided flow can leave liquidity providers filling trades at stale prices. Bellows tracks the
-direction and size of swaps in `afterSwap`. When flow crosses a threshold, the hook reduces depth
+direction and requested size of swaps in `afterSwap`. When flow crosses a threshold, the hook reduces depth
 on the affected side and keeps the other side open. It manages two positions around a fixed mid
 tick, so it can resize one side independently of the other. The hook uses the pool's own swap data
 and runs without an oracle or keeper.
@@ -19,7 +21,8 @@ and runs without an oracle or keeper.
 
 ```
 contracts/   Foundry — the hook, the vault, deploy script, tests
-frontend/    Next.js app — landing page + the four app routes
+frontend/    Next.js app with the landing page, vault views, and demo
+scripts/     Local demo launcher
 docs/        Architecture, pitch deck, demo script
 ```
 
@@ -40,6 +43,12 @@ restrictions, the pullback, the cooldown, deferred and successful reopening, wit
 fee behavior at the high-water mark.
 
 ## Frontend preview
+
+To run the frontend walkthrough against a local Uniswap v4 pool, run `./scripts/demo.sh` from the
+repo root and open [the local demo](http://127.0.0.1:3001/demo). It shows real swap receipts, the
+cooldown, and both sides reopening. See [the recording guide](docs/DEMO.md).
+
+To preview the landing page on its own:
 
 ```bash
 cd frontend
@@ -87,7 +96,7 @@ through the vault, and withdrawals only ever pay the caller.
 - Shares are an internal ledger, not a transferable ERC20.
 - ERC20 pairs only; no native ETH path.
 - One vault per hook deployment (the address carries the permission flags).
-- `compound()` is permissionless but manual rather than automatic on every swap, to keep swap gas low.
+- `compound()` is a permissionless way to reinvest idle vault inventory.
 
 ## Partner integrations
 
@@ -95,11 +104,17 @@ No partner integrations. Bellows uses Uniswap v4's `PoolManager` in [the hook](c
 and targets Unichain Sepolia in [the deployment config](contracts/.env.example) and
 [the frontend chain config](frontend/lib/wagmi.ts).
 
+## Credits
+
+The hook and demo build on [Uniswap v4 core](https://github.com/Uniswap/v4-core) and
+[v4 periphery](https://github.com/Uniswap/v4-periphery). The demo router and the contract tests use
+Uniswap's test helpers. The demo ERC-20 token extends Solmate's implementation.
+
 ## Docs
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — contracts, state, the flinch path, and the risks
-- [`docs/DEMO.md`](docs/DEMO.md) — the two-minute testnet demo script
-- [`docs/Bellows-Pitch.pptx`](docs/Bellows-Pitch.pptx) — pitch deck
+- [`docs/DEMO.md`](docs/DEMO.md) — the two-minute frontend demo script
+- [Pitch deck PDF](docs/Bellows-Pitch.pdf) and [editable PowerPoint](docs/Bellows-Pitch.pptx)
 
 ## Licence
 

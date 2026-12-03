@@ -6,7 +6,7 @@ const STEPS = [
   { n: "01", t: "Read", d: "Every swap tells the hook which way flow is going." },
   { n: "02", t: "Pull back", d: "One side is being hit. Depth comes off that side." },
   { n: "03", t: "Hold", d: "A cooldown waits. A floor keeps some depth live." },
-  { n: "04", t: "Open up", d: "Flow evens out. Depth goes back on. Repeat." },
+  { n: "04", t: "Open up", d: "Balanced flow and sufficient reserves let depth return." },
 ];
 
 const NUMBERS = [
@@ -52,7 +52,7 @@ export default function Landing() {
               Liquidity that flinches.
             </h1>
             <p style={{ fontSize: 20, lineHeight: 1.5, color: "var(--muted)", maxWidth: "24em", marginBottom: 34 }}>
-              One-sided flow is what hurts LPs. Bellows pulls depth off the side being hit, then puts it back.
+              One-sided flow can leave LPs filling at stale prices. Bellows pulls depth off the side being hit.
             </p>
             <div className="row" style={{ gap: 12 }}>
               <Link href="/vaults" className="btn btn-primary">
@@ -139,9 +139,9 @@ export default function Landing() {
       <section className="bar">
         <div className="wrap" style={{ padding: "88px 32px", textAlign: "center" }}>
           <h2 style={{ fontSize: 46, lineHeight: 1.08, fontWeight: 700, marginBottom: 16 }}>Make it flinch.</h2>
-          <p className="muted" style={{ fontSize: 17, marginBottom: 32 }}>Live on Unichain Sepolia. Test tokens only.</p>
-          <Link href="/vaults" className="btn btn-primary">
-            Launch app
+          <p className="muted" style={{ fontSize: 17, marginBottom: 32 }}>Watch real swaps resize the pool on a local Anvil chain.</p>
+          <Link href="/demo" className="btn btn-primary">
+            Open walkthrough
           </Link>
         </div>
       </section>

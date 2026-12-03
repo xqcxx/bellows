@@ -28,15 +28,14 @@ be moved or resized as a whole, so it cannot favour one side.
 
 ## The flow meter
 
-`FlowMeter` keeps two EWMAs in one slot — signed notional and absolute notional — with
-`alpha = 2 / (window + 1)`.
+`FlowMeter` keeps two exponentially weighted averages of the requested swap size, one signed and
+one absolute. It uses `alpha = 2 / (window + 1)`.
 
 ```
 imbalanceBps = net / gross * 10_000      // -10_000 all sells … +10_000 all buys
 ```
 
-No ring buffer, no oracle, no signed message: the signal is the pool's own trades, and faking it
-costs the attacker the swap fee every time.
+The meter uses data from the pool's swap callback and needs no oracle or ring buffer.
 
 ## The flinch path (`_afterSwap`)
 
@@ -48,11 +47,12 @@ imb >= +trigger             -> want = Sell   (buyers are taking our asks)
 imb <= -trigger             -> want = Buy
 otherwise                   -> want = None
 if want == current shape    -> return
-_applyShape(want); lastMoveAt = now
+if reserves cannot fund the resize -> keep depth and let the swap settle
+apply the shape and start the cooldown
 ```
 
-`_applyShape` removes liquidity before it adds any, so the add is funded by what was just pulled,
-and the kept fraction is `10_000 - min(maxPull, 10_000 - floor)` — the floor always wins.
+`_applyShape` checks available reserves and the expected proceeds of any liquidity removal.
+It removes liquidity before adding any. The kept fraction is `10_000 - min(maxPull, 10_000 - floor)`.
 
 ## Settlement
 
@@ -63,8 +63,8 @@ are intentional: they are the ammunition for the next reopen.
 ## Shares and the fee
 
 - Share price is tracked as **liquidity per share** = `(targetBuy + targetSell) / totalShares`.
-- `compound()` collects fees owed on both positions and puts them back as liquidity, so earnings
-  show up as a rising liquidity per share.
+- `compound()` can put idle vault tokens back to work as liquidity. The current implementation
+  does not collect accrued fees from a position with a zero liquidity change.
 - `collectFee()` mints the curator shares worth `feeBps` of the gain above the high-water mark.
   No gain, no fee — a flat market pays the curator nothing.
 
@@ -74,7 +74,7 @@ are intentional: they are the ammunition for the next reopen.
 | ----------------------------- | ------------------------------------------------------- |
 | Curator cannot take funds     | no transfer path to the curator; withdraw pays `msg.sender` |
 | Curator cannot change the rules| params are set in the constructor, never written again  |
-| Pool never goes dark          | `floorBps` is subtracted before any pull                |
+| Pull respects the depth floor | The hook caps each pull using `floorBps` and `maxPullBps` |
 | No whipsaw                    | `cooldown` gates every move                             |
 | Shape stays the curator's     | `beforeAddLiquidity` reverts for anyone but the vault   |
 
@@ -83,9 +83,9 @@ are intentional: they are the ammunition for the next reopen.
 - **Reopen slippage.** If price moved far while a side was pulled, the tokens pulled out may not buy
   back the same liquidity. The hook leaves depth as it is when reserves cannot cover a resize, and
   checks again on the next swap. The swap can still settle while depth is reduced.
-- **Flow spoofing.** A trader could push flow one way to make the hook pull that side, then trade
-  back through the thinner side. They pay the pool fee on every push; the trigger and window are the
-  curator's lever against it, and a wider window makes it dearer.
+- **Flow manipulation.** The prototype measures the signed size requested by each swap. This can
+  differ from the executed amount on partial fills. The window and trigger affect sensitivity to
+  the signal.
 - **Fixed mid tick.** The mid is set at `bind()`. A large sustained move leaves the shape off-centre;
   a v2 would re-centre on compound.
 - **Gas.** A flinch adds two `modifyLiquidity` calls to one swap in the window, not to every swap —
@@ -94,5 +94,6 @@ are intentional: they are the ammunition for the next reopen.
 ## Test coverage
 
 `contracts/test/BellowsHook.t.sol` covers: deposits open both sides, direct LPing is blocked,
-one-sided buy flow pulls the sell side only, the cooldown blocks a second move, depth reopens when
-flow evens out, withdraw returns tokens, and no fee is taken below the high-water mark.
+one-sided buy flow pulls the sell side only, the cooldown blocks a second move, a resize with
+insufficient reserves is deferred, funded reopening restores both sides, withdraw returns tokens,
+and no fee is taken at the high-water mark.

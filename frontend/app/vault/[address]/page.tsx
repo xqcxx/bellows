@@ -225,7 +225,7 @@ export default function VaultPage() {
                 style={{ marginTop: 10 }}
                 onClick={() => writeContractAsync({ address: HOOK, abi: bellowsAbi, functionName: "compound" }).then(() => refetch())}
               >
-                Compound fees
+                Reinvest idle tokens
               </button>
             </div>
           </div>
