@@ -8,6 +8,7 @@ contracts/.env
 # node
 node_modules/
 frontend/.next/
+frontend/.next-demo/
 frontend/out/
 frontend/.env.local
 *.tsbuildinfo
@@ -15,6 +16,7 @@ next-env.d.ts
 
 # misc
 .DS_Store
+.~lock.*#
 *.log
 .vercel
 .idea/
