@@ -5,7 +5,7 @@ are taking. After a cooldown, it restores depth when flow balances and the vault
 
 Built for the **UHI11 Hookathon — Active Management & Curation**.
 
-[Watch the one-minute demo](docs/Bellows-UHI11-Demo.mp4) · [View the pitch deck](docs/Bellows-Pitch.pdf)
+[Open the public frontend](https://bellows-nu.vercel.app) · [Watch the one-minute demo](docs/Bellows-UHI11-Demo.mp4) · [View the pitch deck](docs/Bellows-Pitch.pdf)
 
 ---
 
@@ -43,6 +43,10 @@ restrictions, the pullback, the cooldown, deferred and successful reopening, wit
 fee behavior at the high-water mark.
 
 ## Frontend preview
+
+The [public walkthrough](https://bellows-nu.vercel.app/demo) replays pool states and confirmed
+swaps captured on local Anvil. You can step through the pullback, cooldown, and reopening from
+your browser without a wallet or local node.
 
 To run the frontend walkthrough against a local Uniswap v4 pool, run `./scripts/demo.sh` from the
 repo root and open [the local demo](http://127.0.0.1:3001/demo). It shows real swap receipts, the
